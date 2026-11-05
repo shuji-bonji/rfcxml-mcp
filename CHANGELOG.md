@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **`instructions` の末尾に、動いているビルドを書く 1 行を足した**（#16）:
+  - Claude Desktop に `rfcxml-mcp-dev`（手元の `dist/index.js`）と npm 公開版を同時に
+    登録すると、どちらも `serverInfo` が `{ name: "@shuji-bonji/rfcxml-mcp",
+    version: "0.6.53" }` になり、試用している dist がどの commit から作られたかを
+    応答から確かめられなかった。`npm run build` を忘れたり、再起動を忘れたりすると、
+    古い dist で試用していても気づけない。
+  - `npm run build` が `scripts/write-build-info.mjs` で `dist/build-info.json`
+    （commit・dirty・ビルド時刻）を書き、`src/build-info.ts` がそれを読んで
+    `instructions` の最後に `Build: 0.6.53 (commit f17116f, dirty, built …)` を置く。
+    git が無い環境では `Build: 0.6.53 (built …)`、`build-info.json` が無ければ
+    `Build: 0.6.53` になる。`instructions` はモデルがツールを呼ぶ前に読むので、
+    試用中のモデルがどのビルドかを答えられる。
+  - 単体テスト 10 件（`build-info.test.ts`）と、E2E の `testInstructions` に 1 件
+    （最後の行の版番号が `package.json` と、commit が `build-info.json` と一致する）。
+
 ## [0.6.53] - 2026-09-04
 
 **レビューで挙がった不具合を 4 つの修正ブランチで直し、1 つにまとめた。**

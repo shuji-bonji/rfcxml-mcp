@@ -69,13 +69,13 @@ npm run prefetch      # RFC 本文をディスクキャッシュに事前充填
 v0.6.0 から v0.6.13 まで、13 件の不具合はすべて**公開したあとの試用**で見つかった。
 どれも公開は必要なかった。手元で同じ操作をすれば同じものが出た。
 
-publish の前に、次を順に通す。件数は v0.6.53 時点の実数で、増やすたびに古くなる。
-正は各ファイルと `npm test` の出力である。
+publish の前に、次を順に通す。件数は v0.6.53 時点の実数（`npm test` と `test:e2e` は
+#16 の分を足した値）で、増やすたびに古くなる。正は各ファイルと `npm test` の出力である。
 
 | 手順 | 見るもの |
 |---|---|
-| `npm test` | 書いた条件の取りこぼし（622 件） |
-| `npm run test:e2e` | MCP クライアントから見た振る舞い（76 件） |
+| `npm test` | 書いた条件の取りこぼし（632 件） |
+| `npm run test:e2e` | MCP クライアントから見た振る舞い（77 件） |
 | `npm run audit` | 想定していない書式で破れる場所（RFC 171 本 × 不変条件 51 種） |
 | `npm run crosscheck` | 出力どうしの食い違い（RFC 171 本 × 14 種、X1〜X14） |
 | `npm run snapshot` | 条件に落とせない見た目の崩れ（出力見本 38 本） |
@@ -92,6 +92,11 @@ publish の前に手元で通さなくてよいわけではない。
 `audit` と `snapshot` の詳細は `tests/audit/README.md` に書いた。
 `rfcxml-mcp-dev` は `dist/index.js` を直接指すローカルの MCP 登録である。
 `npm run build` のあと Claude Desktop を再起動すると、その版が試用できる。
+
+試用の前に、どのビルドが答えているかを確かめる。`instructions` の最後の行が
+`Build: 0.6.53 (commit f17116f, dirty, built …)` の形で、commit が手元の HEAD と
+一致し、未コミットの変更を試すなら `dirty` が付いていること。npm 公開版と同時に
+登録していても、`serverInfo` はどちらも同じ name / version なので、こちらで見る（#16）。
 
 ### ディスクキャッシュ（Phase 3）
 
@@ -149,6 +154,23 @@ v0.6.0 で `@modelcontextprotocol/sdk` (v1) から v2 のパッケージ群へ�
    ハンドラに届かず `isError` で返る。ハンドラ側の `validate*` は範囲検査として引き続き必要。
 4. **`instructions`** — `buildServer()` の第 2 引数で渡す。文面の意図は `server.ts` の JSDoc にある。
    E2E テストの `testInstructions` が `client.getInstructions()` で到達を確認する。
+   末尾の `Build:` の行は `src/build-info.ts` が `dist/build-info.json` から作る。
+   `build-info.json` は `npm run build` の中で `scripts/write-build-info.mjs` が書く
+   （commit・dirty・時刻。git が無ければ時刻だけ）。読めなくても起動は止めない。
+
+### dev 版と公開版を見分ける（#16）
+
+`serverInfo` は `package.json` の name / version だけで、dev 版（`rfcxml-mcp-dev`）と
+npm 公開版で同じになる。クライアントは `serverInfo` をモデルに渡さないことが多いので、
+モデルが読む `instructions` の末尾に `Build:` の行を置いた。
+
+守ること:
+
+- 文面の本体（`INSTRUCTIONS`）と `Build:` の行を混ぜない。`Build:` は必ず最後の 1 行
+  （E2E と `build-info.test.ts` が最後の行で見る）。
+- 応答ごとに `_build` のような欄は足さない（7 ツールすべての出力が増える）。
+- `dirty` は `git status --porcelain` が空でないこと。未追跡のファイルも数える。
+  `dist/` は `.gitignore` にあるので、ビルド自身は数えない。
 
 ### TypeScript 7 について
 

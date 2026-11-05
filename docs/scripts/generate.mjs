@@ -194,12 +194,12 @@ const INSTRUCTIONS_TEXT = {
   en: {
     title: 'Server instructions',
     intro:
-      'The text below is what the server hands to the MCP client as `instructions` at initialization. It is the same text the client model sees. Generated from `src/server.ts`.',
+      'The text below is what the server hands to the MCP client as `instructions` at initialization. It is the same text the client model sees, except that the server appends one more line at the end, such as `Build: 0.6.53 (commit f17116f, built …)`, naming the build that is answering. Generated from `src/server.ts`.',
   },
   ja: {
     title: 'サーバーの instructions',
     intro:
-      '接続の初期化時に、サーバーが MCP クライアントへ `instructions` として渡す説明文です。クライアント側のモデルが受け取るのは英語の原文で、`src/server.ts` から生成しています。日本語訳は翻訳メモリ（`docs/i18n/ja.json`）から当てたもので、原文が更新されて訳が追いついていないときは原文だけを載せます。',
+      '接続の初期化時に、サーバーが MCP クライアントへ `instructions` として渡す説明文です。クライアント側のモデルが受け取るのは英語の原文で、`src/server.ts` から生成しています。実際の説明文には、このあとに `Build: 0.6.53 (commit f17116f, built …)` のような 1 行が続き、どのビルドのサーバーが応答しているかを示します。日本語訳は翻訳メモリ（`docs/i18n/ja.json`）から当てたもので、原文が更新されて訳が追いついていないときは原文だけを載せます。',
   },
 };
 

@@ -17,6 +17,7 @@ import {
   RFCXML_SCHEMA_URI,
 } from './resources/definitions.js';
 import { PACKAGE_INFO } from './config.js';
+import { formatBuildLine, readBuildInfo } from './build-info.js';
 
 /**
  * `initialize` の応答としてクライアントへ返す説明。
@@ -51,6 +52,16 @@ An empty result means "this RFC's text did not yield a match in the requested sc
 Costly options: \`includeAuthors=true\` on \`get_rfc_structure\` adds 1+N Datatracker requests, and \`includeContent=true\` returns the full section bodies.`;
 
 /**
+ * 末尾の `Build:` の行（#16）。dev 版と公開版が同時に登録されていても、どの commit から
+ * 作った dist が答えているかをモデルが言えるようにする。build-info はプロセスの生存中
+ * 変わらないので、モジュールを読み込んだときに 1 回だけ読む。
+ */
+const BUILD_LINE = formatBuildLine(PACKAGE_INFO.version, readBuildInfo());
+
+/** `initialize` で返す instructions の全文 */
+export const SERVER_INSTRUCTIONS = `${INSTRUCTIONS}\n\n${BUILD_LINE}`;
+
+/**
  * MCP サーバを 1 つ組み立てて返す。
  *
  * ツールは `definitions.ts`（入力スキーマ）と `handlers.ts`（実装）の対応表から
@@ -63,7 +74,7 @@ export function buildServer(): McpServer {
       name: PACKAGE_INFO.name,
       version: PACKAGE_INFO.version,
     },
-    { instructions: INSTRUCTIONS }
+    { instructions: SERVER_INSTRUCTIONS }
   );
 
   for (const tool of tools) {

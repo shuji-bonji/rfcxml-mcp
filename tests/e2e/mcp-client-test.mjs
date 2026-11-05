@@ -13,6 +13,7 @@
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -653,6 +654,31 @@ async function testInstructions(client) {
     }
   } catch (e) {
     logResult(toolName, 'initialize returns instructions', 'FAIL', { error: e.message });
+  }
+
+  // 末尾の Build: の行（#16）。dev 版と公開版を見分けるため、版番号が package.json と
+  // 一致し、dist/build-info.json の commit がそのまま書かれていることを見る。
+  try {
+    const instructions = client.getInstructions() ?? '';
+    const lastLine = instructions.split('\n').at(-1) ?? '';
+    const { version } = JSON.parse(readFileSync(join(PROJECT_ROOT, 'package.json'), 'utf8'));
+    let buildInfo = {};
+    try {
+      buildInfo = JSON.parse(readFileSync(join(PROJECT_ROOT, 'dist/build-info.json'), 'utf8'));
+    } catch {
+      // build-info が無いビルドでは版番号だけを見る
+    }
+
+    const versionOk = lastLine.startsWith(`Build: ${version}`);
+    const commitOk = !buildInfo.commit || lastLine.includes(`commit ${buildInfo.commit}`);
+    logResult(
+      toolName,
+      'instructions end with the Build line',
+      versionOk && commitOk ? 'PASS' : 'FAIL',
+      { note: lastLine }
+    );
+  } catch (e) {
+    logResult(toolName, 'instructions end with the Build line', 'FAIL', { error: e.message });
   }
 }
 
